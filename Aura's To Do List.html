@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Aura's To Do list Pro</title>
+
+<style>
+body {
+  font-family: Arial;
+  margin: 0;
+  background: #f0f2f5;
+}
+
+/* MENU */
+.menu {
+  display: flex;
+  background: #333;
+}
+
+.menu button {
+  flex: 1;
+  padding: 15px;
+  border: none;
+  background: #333;
+  color: white;
+  cursor: pointer;
+}
+
+.menu button:hover {
+  background: #555;
+}
+
+/* CONTENEDORES */
+.seccion {
+  display: none;
+  padding: 20px;
+}
+
+.activa {
+  display: block;
+}
+
+/* TAREAS */
+.container {
+  max-width: 400px;
+  margin: auto;
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+}
+
+li {
+  list-style: none;
+  background: #eee;
+  margin: 5px 0;
+  padding: 8px;
+  display: flex;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+.completada {
+  text-decoration: line-through;
+  color: gray;
+}
+
+/* CALENDARIO SIMPLE */
+.calendario {
+  text-align: center;
+}
+
+.dias {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  margin-top: 10px;
+}
+
+.dia {
+  background: white;
+  padding: 10px;
+  border-radius: 5px;
+}
+</style>
+
+</head>
+<body>
+
+<!-- MENU -->
+<div class="menu">
+  <button onclick="mostrarSeccion('tareas')">Tareas</button>
+  <button onclick="mostrarSeccion('calendario')">Calendario</button>
+</div>
+
+<!-- SECCION TAREAS -->
+<div id="tareas" class="seccion activa">
+  <div class="container">
+    <h2>Mis tareas</h2>
+
+    <input id="inputTarea" placeholder="Nueva tarea">
+    <button onclick="agregar()">Agregar</button>
+
+    <ul id="lista"></ul>
+  </div>
+</div>
+
+<!-- SECCION CALENDARIO -->
+<div id="calendario" class="seccion">
+  <div class="calendario">
+    <h2>Calendario</h2>
+    <div class="dias" id="dias"></div>
+  </div>
+</div>
+
+<script>
+/* MENU */
+function mostrarSeccion(id) {
+  document.querySelectorAll(".seccion").forEach(sec => {
+    sec.classList.remove("activa");
+  });
+  document.getElementById(id).classList.add("activa");
+}
+
+/* TAREAS */
+let tareas = JSON.parse(localStorage.getItem("tareas")) || [];
+
+function guardar() {
+  localStorage.setItem("tareas", JSON.stringify(tareas));
+}
+
+function agregar() {
+  let input = document.getElementById("inputTarea");
+  let texto = input.value.trim();
+
+  if (texto === "") return;
+
+  tareas.push({ texto, completada: false });
+
+  input.value = "";
+  guardar();
+  mostrar();
+}
+
+function mostrar() {
+  let lista = document.getElementById("lista");
+  lista.innerHTML = "";
+
+  tareas.forEach((tarea, index) => {
+    let li = document.createElement("li");
+    li.textContent = tarea.texto;
+
+    if (tarea.completada) li.classList.add("completada");
+
+    li.onclick = () => {
+      tareas[index].completada = !tarea.completada;
+      guardar();
+      mostrar();
+    };
+
+    let btn = document.createElement("button");
+    btn.textContent = "X";
+
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      tareas.splice(index, 1);
+      guardar();
+      mostrar();
+    };
+
+    li.appendChild(btn);
+    lista.appendChild(li);
+  });
+}
+
+mostrar();
+
+/* CALENDARIO SIMPLE */
+function generarCalendario() {
+  let diasContainer = document.getElementById("dias");
+  diasContainer.innerHTML = "";
+
+  for (let i = 1; i <= 30; i++) {
+    let dia = document.createElement("div");
+    dia.className = "dia";
+    dia.textContent = i;
+
+    diasContainer.appendChild(dia);
+  }
+}
+
+generarCalendario();
+</script>
+
+</body>
+</html>
